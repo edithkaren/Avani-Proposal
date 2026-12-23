@@ -12,45 +12,59 @@
 :root{
   --wine:#4a0e1f; --wine-deep:#2a0712; --rose:#e86f8a; --rose-soft:#f7c6d1;
   --gold:#d4af6a; --gold-soft:#f1dca7; --ivory:#fdf6ec; --midnight:#0d0710; --sunset:#ff8a4c;
-  --glass:rgba(255,246,236,.08); --glass-border:rgba(241,220,167,.28);
+  --glass:rgba(255,246,236,.07); --glass-border:rgba(241,220,167,.26);
   --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
   --script:"Great Vibes","Dancing Script",cursive;
   --hand:"Dancing Script",cursive;
+  --ease:cubic-bezier(.2,.7,.2,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{
-  font-family:var(--serif);color:var(--ivory);background:var(--midnight);
-  overflow-x:hidden;line-height:1.6;-webkit-font-smoothing:antialiased;
-}
-img,svg{max-width:100%}
+body{font-family:var(--serif);color:var(--ivory);background:var(--midnight);overflow-x:hidden;line-height:1.6;-webkit-font-smoothing:antialiased}
 button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
 :focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
-/* ---------- Fixed layers ---------- */
+/* ---------- Cinematic layers ---------- */
 #bg,#fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-#fw{z-index:50}
-.grain{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.06;
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+#fw{z-index:90}
+.grain{position:fixed;inset:-50%;pointer-events:none;z-index:95;opacity:.07;animation:grain 1s steps(6) infinite;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,3%)}80%{transform:translate(3%,1%)}100%{transform:translate(0,0)}}
+.vignette{position:fixed;inset:0;pointer-events:none;z-index:94;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.65) 100%)}
+.letterbox{position:fixed;left:0;right:0;height:9vh;background:#000;z-index:96;transition:transform 1.6s var(--ease)}
+.letterbox.top{top:0;transform:translateY(-100%)}
+.letterbox.bottom{bottom:0;transform:translateY(100%)}
+.lb-on .letterbox.top,.lb-on .letterbox.bottom{transform:none}
+.lb-on .letterbox{pointer-events:none}
+.lb-off .letterbox{transition-delay:.2s}
+body.cine-off .letterbox{transform:translateY(0)!important;height:0}
+.lens{position:fixed;width:60vmax;height:60vmax;left:-20vmax;top:-20vmax;pointer-events:none;z-index:2;mix-blend-mode:screen;opacity:.0;
+  background:radial-gradient(circle,rgba(255,220,170,.18),transparent 60%);transition:opacity 2s}
+body.lens-on .lens{opacity:1}
+.flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:97}
+.flash.go{animation:flash 1.2s ease}
+@keyframes flash{0%{opacity:0}15%{opacity:.85}100%{opacity:0}}
+.fade-black{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:93;transition:opacity 1s}
+.fade-black.on{opacity:1}
 
 /* ---------- Loader ---------- */
 #loader{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  background:radial-gradient(circle at 50% 40%,var(--wine) 0%,var(--midnight) 70%);transition:opacity 1.1s ease,visibility 1.1s}
+  background:radial-gradient(circle at 50% 40%,var(--wine) 0%,var(--midnight) 70%);transition:opacity 1.2s ease,visibility 1.2s}
 #loader.done{opacity:0;visibility:hidden}
-.loader-heart{width:64px;height:64px;animation:pulse 1.2s ease-in-out infinite;filter:drop-shadow(0 0 18px rgba(232,111,138,.8))}
-.loader-text{margin-top:1.2rem;font-family:var(--script);font-size:1.6rem;color:var(--gold-soft);letter-spacing:.04em;opacity:.9}
+.loader-heart{width:70px;height:70px;animation:pulse 1.2s ease-in-out infinite;filter:drop-shadow(0 0 18px rgba(232,111,138,.8))}
+.loader-text{margin-top:1.2rem;font-family:var(--script);font-size:1.7rem;color:var(--gold-soft);letter-spacing:.04em}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
 
 /* ---------- Nav dots ---------- */
-#nav{position:fixed;right:clamp(10px,2vw,22px);top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:14px}
-#nav a{width:10px;height:10px;border-radius:50%;border:1px solid var(--gold);display:block;transition:.4s;background:transparent}
+#nav{position:fixed;right:clamp(10px,2vw,22px);top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:14px;transition:opacity .6s}
+#nav a{width:10px;height:10px;border-radius:50%;border:1px solid var(--gold);display:block;transition:.4s}
 #nav a.active,#nav a:hover{background:var(--rose);box-shadow:0 0 12px var(--rose);transform:scale(1.25)}
 @media (max-width:640px){#nav{display:none}}
 
-/* ---------- Music toggle ---------- */
-#music{position:fixed;left:clamp(12px,2vw,22px);bottom:clamp(12px,2vw,22px);z-index:40;width:46px;height:46px;border-radius:50%;
-  background:var(--glass);border:1px solid var(--glass-border);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  display:grid;place-items:center;font-size:1.1rem;transition:transform .3s}
+/* ---------- Music ---------- */
+#music{position:fixed;left:clamp(12px,2vw,22px);bottom:clamp(12px,2vw,22px);z-index:40;width:48px;height:48px;border-radius:50%;
+  background:var(--glass);border:1px solid var(--glass-border);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:grid;place-items:center;transition:transform .3s}
 #music:hover{transform:scale(1.08)}
 #music .wave{display:flex;gap:3px;align-items:flex-end;height:16px}
 #music .wave span{width:3px;background:var(--gold-soft);border-radius:2px;height:40%}
@@ -62,180 +76,200 @@ button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
 /* ---------- Layout ---------- */
 main{position:relative;z-index:2}
 section{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  padding:clamp(72px,10vh,120px) clamp(20px,6vw,80px)}
-.wrap{width:100%;max-width:1100px;margin:0 auto;text-align:center}
+  padding:clamp(80px,11vh,130px) clamp(20px,6vw,80px);overflow:hidden}
+.wrap{width:100%;max-width:1100px;margin:0 auto;text-align:center;position:relative;z-index:2}
 .eyebrow{font-family:var(--hand);font-size:clamp(1.1rem,2.4vw,1.4rem);color:var(--rose-soft);letter-spacing:.08em}
 h1,h2{font-weight:400;line-height:1.15}
-h2{font-size:clamp(2rem,5.2vw,3.6rem);color:var(--gold-soft);margin-bottom:.6em;text-shadow:0 2px 30px rgba(212,175,106,.25)}
-h2 .script{font-family:var(--script);font-size:1.25em;color:var(--rose-soft);display:block;margin-top:.1em}
-.lead{font-size:clamp(1.05rem,2.2vw,1.35rem);color:rgba(253,246,236,.88);max-width:46ch;margin:0 auto}
-.glass{background:var(--glass);border:1px solid var(--glass-border);border-radius:22px;
-  backdrop-filter:blur(14px) saturate(130%);-webkit-backdrop-filter:blur(14px) saturate(130%);
-  box-shadow:0 20px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}
-.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.95rem 1.9rem;border-radius:999px;
-  background:linear-gradient(135deg,var(--rose),var(--wine));color:var(--ivory);font-family:var(--serif);font-size:1.12rem;letter-spacing:.02em;
-  border:1px solid var(--glass-border);box-shadow:0 10px 30px rgba(232,111,138,.35);transition:transform .35s,box-shadow .35s;position:relative;overflow:hidden}
+h2{font-size:clamp(2rem,5.2vw,3.7rem);color:var(--gold-soft);margin-bottom:.6em;text-shadow:0 2px 30px rgba(212,175,106,.25)}
+.quote{font-family:var(--script);font-size:clamp(1.6rem,4vw,2.6rem);color:var(--gold-soft);margin:3rem auto 0;max-width:24ch;line-height:1.3}
+.glass{background:var(--glass);border:1px solid var(--glass-border);border-radius:22px;backdrop-filter:blur(14px) saturate(130%);-webkit-backdrop-filter:blur(14px) saturate(130%);box-shadow:0 20px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.95rem 1.9rem;border-radius:999px;background:linear-gradient(135deg,var(--rose),var(--wine));color:var(--ivory);font-family:var(--serif);font-size:1.12rem;border:1px solid var(--glass-border);box-shadow:0 10px 30px rgba(232,111,138,.35);transition:transform .35s,box-shadow .35s;position:relative;overflow:hidden}
 .btn:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 16px 40px rgba(232,111,138,.5)}
-.btn::after{content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;background:linear-gradient(120deg,transparent,rgba(255,255,255,.35),transparent);transition:left .8s}
+.btn::after{content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;background:linear-gradient(120deg,transparent,rgba(255,255,255,.35),transparent);transition:left .9s}
 .btn:hover::after{left:140%}
-.btn-ghost{background:transparent;box-shadow:none;border:1px solid var(--gold)}
+.btn-ghost{background:rgba(13,7,16,.45);box-shadow:none;border:1px solid var(--gold)}
 .btn-ghost:hover{box-shadow:0 0 24px rgba(212,175,106,.35)}
 
-/* ---------- Reveal ---------- */
-.reveal{opacity:0;transform:translateY(40px) scale(.98);filter:blur(6px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1),filter 1s}
+/* ---------- Scroll reveal (cinematic: blur-to-focus + rise) ---------- */
+.reveal{opacity:0;transform:translateY(50px) scale(.97);filter:blur(10px);transition:opacity 1.2s var(--ease),transform 1.2s var(--ease),filter 1.2s var(--ease)}
 .reveal.in{opacity:1;transform:none;filter:none}
 .d1{transition-delay:.12s}.d2{transition-delay:.24s}.d3{transition-delay:.36s}.d4{transition-delay:.48s}.d5{transition-delay:.6s}.d6{transition-delay:.72s}.d7{transition-delay:.84s}
+.split .ch{display:inline-block;opacity:0;transform:translateY(.6em);filter:blur(6px);transition:opacity .8s var(--ease),transform .8s var(--ease),filter .8s}
+.split.in .ch{opacity:1;transform:none;filter:none}
 
 /* ---------- Hero ---------- */
-#open{min-height:100vh;overflow:hidden}
-.hero-sky{position:absolute;inset:0;z-index:-1;
-  background:radial-gradient(ellipse at 70% 20%,rgba(255,138,76,.22),transparent 45%),
-             radial-gradient(ellipse at 20% 80%,rgba(232,111,138,.25),transparent 50%),
-             linear-gradient(180deg,#06020a 0%,#1d0715 55%,var(--wine-deep) 100%)}
-.moon{position:absolute;top:12%;right:12%;width:clamp(70px,11vw,130px);aspect-ratio:1;border-radius:50%;
-  background:radial-gradient(circle at 35% 35%,#fff8e6,#f1dca7 60%,#c9a35a);box-shadow:0 0 80px 20px rgba(241,220,167,.35);animation:float 9s ease-in-out infinite}
+#open{min-height:100vh}
+.hero-sky{position:absolute;inset:-10%;z-index:-1;will-change:transform;background:radial-gradient(ellipse at 70% 20%,rgba(255,138,76,.25),transparent 45%),radial-gradient(ellipse at 20% 80%,rgba(232,111,138,.28),transparent 50%),linear-gradient(180deg,#06020a 0%,#1d0715 55%,var(--wine-deep) 100%)}
+.moon{position:absolute;top:12%;right:12%;width:clamp(70px,11vw,130px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff8e6,#f1dca7 60%,#c9a35a);box-shadow:0 0 90px 24px rgba(241,220,167,.35);animation:float 9s ease-in-out infinite;will-change:transform}
+.moon::after{content:"";position:absolute;left:-40%;top:40%;width:180%;height:6px;background:linear-gradient(90deg,transparent,rgba(255,220,170,.6),transparent);transform:rotate(-8deg);filter:blur(2px);opacity:.6}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
-.hero-title{font-family:var(--script);font-size:clamp(3rem,10vw,7rem);color:var(--gold-soft);line-height:1.05;
-  text-shadow:0 0 40px rgba(232,111,138,.5);animation:glow 4s ease-in-out infinite alternate}
-@keyframes glow{from{text-shadow:0 0 20px rgba(232,111,138,.35)}to{text-shadow:0 0 50px rgba(232,111,138,.8)}}
-.hero-sub{margin-top:1.2rem;font-size:clamp(1.1rem,2.6vw,1.5rem);max-width:34ch;margin-inline:auto;color:rgba(253,246,236,.9)}
+.hero-title{font-family:var(--script);font-size:clamp(3.2rem,11vw,7.5rem);color:var(--gold-soft);line-height:1.05;animation:glow 4s ease-in-out infinite alternate}
+@keyframes glow{from{text-shadow:0 0 20px rgba(232,111,138,.35)}to{text-shadow:0 0 56px rgba(232,111,138,.85)}}
+.hero-sub{margin-top:1.2rem;font-size:clamp(1.1rem,2.6vw,1.5rem);max-width:34ch;margin-inline:auto;color:rgba(253,246,236,.92)}
 .hero-cta{margin-top:2.2rem}
-.scroll-hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font-size:.85rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);opacity:.7}
+.scroll-hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font-size:.8rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);opacity:.7}
 .scroll-hint::after{content:"";display:block;width:1px;height:34px;margin:8px auto 0;background:linear-gradient(var(--gold),transparent);animation:drip 2s infinite}
 @keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 
-/* ---------- Envelope overlay ---------- */
-#envelope{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;
-  background:rgba(13,7,16,.85);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s}
+/* ---------- Envelope ---------- */
+#envelope{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(13,7,16,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s}
 #envelope.show{opacity:1;visibility:visible}
 .env-stage{position:relative;width:min(92vw,520px);perspective:1200px}
 .env{position:relative;width:100%;height:min(60vw,300px);margin:0 auto;cursor:pointer}
 .env-body{position:absolute;inset:0;background:linear-gradient(160deg,#f7e9d2,#e9cfa6);border-radius:12px;box-shadow:0 25px 60px rgba(0,0,0,.5)}
-.env-flap{position:absolute;top:0;left:0;right:0;height:55%;background:linear-gradient(180deg,#e9cfa6,#d9b57e);
-  clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform 1s cubic-bezier(.6,0,.2,1) .2s;border-radius:12px 12px 0 0;z-index:3}
+.env-flap{position:absolute;top:0;left:0;right:0;height:55%;background:linear-gradient(180deg,#e9cfa6,#d9b57e);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform 1s cubic-bezier(.6,0,.2,1) .2s;border-radius:12px 12px 0 0;z-index:3}
 .env.open .env-flap{transform:rotateX(180deg);z-index:1}
-.env-seal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,var(--rose),var(--wine));display:grid;place-items:center;color:var(--gold-soft);font-size:1.4rem;z-index:4;
-  box-shadow:0 0 0 4px rgba(212,175,106,.4);transition:opacity .5s,transform .5s;animation:sealPulse 2.4s infinite}
+.env-seal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--rose),var(--wine));display:grid;place-items:center;color:var(--gold-soft);font-size:1.4rem;z-index:4;transition:opacity .5s,transform .5s;animation:sealPulse 2.4s infinite}
 @keyframes sealPulse{0%,100%{box-shadow:0 0 0 4px rgba(212,175,106,.35),0 0 20px rgba(232,111,138,.4)}50%{box-shadow:0 0 0 6px rgba(212,175,106,.5),0 0 34px rgba(232,111,138,.7)}}
 .env.open .env-seal{opacity:0;transform:translate(-50%,-50%) scale(.4)}
-.letter{position:absolute;left:5%;right:5%;top:8%;height:86%;background:var(--ivory);color:var(--wine-deep);border-radius:8px;
-  padding:1.5rem 1.4rem;text-align:left;transform:translateY(0);transition:transform 1.2s cubic-bezier(.2,.7,.2,1) .7s,opacity .8s;opacity:0;z-index:2;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.letter{position:absolute;left:5%;right:5%;top:8%;height:86%;background:var(--ivory);color:var(--wine-deep);border-radius:8px;padding:1.5rem 1.4rem;text-align:left;opacity:0;transition:transform 1.2s var(--ease) .7s,opacity .8s;z-index:2;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .env.open .letter{transform:translateY(-62%);opacity:1}
 .letter p{font-family:var(--hand);font-size:clamp(1.05rem,2.6vw,1.3rem);line-height:1.5}
 .letter .sig{text-align:right;color:var(--rose)}
 .env-actions{text-align:center;margin-top:2.4rem;opacity:0;transition:opacity 1s .4s}
 .env-actions.show{opacity:1}
 .env-hint{font-family:var(--hand);color:var(--gold-soft);font-size:1.2rem;margin-top:1rem}
-.env-close{position:absolute;top:-6px;right:0;font-size:1.6rem;color:var(--gold-soft);padding:6px 10px}
+.env-close{position:absolute;top:-8px;right:0;font-size:1.6rem;color:var(--gold-soft);padding:6px 10px}
 
 /* ---------- Special cards ---------- */
 #special{background:radial-gradient(ellipse at top,rgba(74,14,31,.55),transparent 60%)}
 .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:clamp(14px,2vw,22px);margin-top:2.5rem}
 .mini-card{padding:1.6rem 1.4rem;text-align:left;transition:transform .5s,box-shadow .5s,border-color .5s;position:relative;overflow:hidden}
+.mini-card::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(241,220,167,.18),transparent 45%);opacity:0;transition:opacity .4s}
+.mini-card:hover::before{opacity:1}
 .mini-card:hover{transform:translateY(-8px) rotate(-.4deg);border-color:var(--rose);box-shadow:0 26px 60px rgba(232,111,138,.25)}
 .mini-card .ico{font-size:1.5rem;color:var(--rose);margin-bottom:.4rem;display:block}
-.mini-card p{font-size:1.14rem;color:var(--ivory)}
-.quote{font-family:var(--script);font-size:clamp(1.6rem,4vw,2.5rem);color:var(--gold-soft);margin:3rem auto 0;max-width:24ch;line-height:1.3}
+.mini-card p{font-size:1.14rem}
 
 /* ---------- Apology ---------- */
-#sorry{background:linear-gradient(180deg,rgba(232,111,138,.18),rgba(74,14,31,.6) 60%,transparent)}
+#sorry{background:linear-gradient(180deg,rgba(232,111,138,.16),rgba(74,14,31,.6) 60%,transparent)}
 .letter-box{max-width:720px;margin:0 auto;padding:clamp(28px,5vw,54px);text-align:left;position:relative}
-.letter-box::before{content:"";position:absolute;inset:-1px;border-radius:22px;padding:1px;
-  background:linear-gradient(120deg,transparent,var(--gold),transparent,var(--rose),transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.6;pointer-events:none}
 .letter-box p{font-family:var(--hand);font-size:clamp(1.08rem,2.4vw,1.3rem);line-height:1.7;margin-bottom:1rem;color:rgba(253,246,236,.95)}
 .letter-box .salutation{font-family:var(--script);font-size:clamp(1.8rem,4vw,2.4rem);color:var(--gold-soft)}
 .letter-box .closing{text-align:right;font-family:var(--script);font-size:clamp(1.6rem,3.6vw,2.1rem);color:var(--rose-soft)}
 
-/* ---------- Feel ---------- */
+/* ---------- Feel (scroll letter + heartbeat) ---------- */
 #feel{background:linear-gradient(180deg,rgba(13,7,16,0),rgba(42,7,18,.7))}
-.scroll-letter{max-width:760px;margin:2.2rem auto 0;text-align:center}
+.scroll-letter{max-width:760px;margin:2.2rem auto 0;text-align:center;padding:clamp(26px,5vw,48px)}
 .scroll-letter p{font-size:clamp(1.1rem,2.4vw,1.35rem);margin-bottom:1.2rem;color:rgba(253,246,236,.9)}
 .scroll-letter .big{font-family:var(--script);font-size:clamp(1.8rem,4.5vw,2.8rem);color:var(--gold-soft)}
 .scroll-letter .sig{font-family:var(--script);font-size:1.8rem;color:var(--rose-soft);margin-top:.6rem}
 
-/* ---------- Dreams timeline ---------- */
+/* ---------- NEW: Feelings ---------- */
+#feelings{background:radial-gradient(ellipse at 50% 0%,rgba(232,111,138,.2),transparent 60%),var(--midnight)}
+.heartbeat{width:min(90vw,620px);height:110px;margin:1.6rem auto 0;display:block;overflow:visible}
+.heartbeat path{fill:none;stroke:var(--rose);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1200;stroke-dashoffset:1200;filter:drop-shadow(0 0 8px rgba(232,111,138,.9))}
+.heartbeat.in path{animation:draw 3s var(--ease) forwards,beat 1.2s 3s ease-in-out infinite}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes beat{0%,100%{opacity:1}50%{opacity:.6}}
+.feel-chips{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:2.4rem;max-width:860px;margin-inline:auto}
+.chip{padding:.7rem 1.3rem;border-radius:999px;border:1px solid var(--glass-border);background:var(--glass);font-size:1.12rem;transition:transform .4s,background .4s,box-shadow .4s;cursor:default}
+.chip:hover{transform:translateY(-4px) scale(1.05);background:rgba(232,111,138,.2);box-shadow:0 10px 30px rgba(232,111,138,.3)}
+.chip span{margin-right:.35rem}
+.feel-meter{margin:2.6rem auto 0;max-width:520px}
+.feel-meter .row{display:flex;justify-content:space-between;font-family:var(--hand);color:var(--gold-soft);font-size:1.15rem;margin-bottom:.4rem}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--rose));transition:width 2s var(--ease)}
+.feel-meter.in .bar i{width:var(--w)}
+.feel-line{margin-top:2.6rem;font-family:var(--script);font-size:clamp(1.6rem,4vw,2.4rem);color:var(--rose-soft)}
+
+/* ---------- Dreams ---------- */
 #dreams{background:radial-gradient(ellipse at 50% 100%,rgba(255,138,76,.16),transparent 60%)}
 .timeline{position:relative;max-width:900px;margin:2.8rem auto 0;display:grid;gap:22px;text-align:left}
-.timeline::before{content:"";position:absolute;left:28px;top:0;bottom:0;width:2px;background:linear-gradient(var(--gold),var(--rose),transparent);transform-origin:top;transform:scaleY(0);transition:transform 2.4s ease}
+.timeline::before{content:"";position:absolute;left:28px;top:0;bottom:0;width:2px;background:linear-gradient(var(--gold),var(--rose),transparent);transform-origin:top;transform:scaleY(0);transition:transform 2.6s ease}
 .timeline.in::before{transform:scaleY(1)}
 .dream{position:relative;padding:1.4rem 1.5rem 1.4rem 84px;transition:transform .5s,box-shadow .5s}
 .dream:hover{transform:translateX(8px);box-shadow:0 24px 50px rgba(255,138,76,.18)}
-.dream .num{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;
-  display:grid;place-items:center;font-size:.85rem;letter-spacing:.05em;background:linear-gradient(135deg,var(--gold),var(--rose));color:var(--midnight);font-weight:600;box-shadow:0 0 18px rgba(212,175,106,.5)}
+.dream .num{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:.85rem;background:linear-gradient(135deg,var(--gold),var(--rose));color:var(--midnight);font-weight:600;box-shadow:0 0 18px rgba(212,175,106,.5)}
 .dream h3{font-weight:600;font-size:1.45rem;color:var(--gold-soft);margin-bottom:.2rem}
-.dream p{font-size:1.1rem;color:rgba(253,246,236,.88)}
+.dream p{font-size:1.1rem;color:rgba(253,246,236,.9)}
 .dream-quote{font-family:var(--script);font-size:clamp(1.5rem,3.6vw,2.2rem);color:var(--rose-soft);max-width:26ch;margin:3rem auto 0}
 
 /* ---------- Promises ---------- */
 #promises{background:linear-gradient(180deg,rgba(13,7,16,0),rgba(74,14,31,.5))}
 .promise{display:flex;gap:.9rem;align-items:flex-start;text-align:left;padding:1.2rem 1.3rem;transition:transform .45s,border-color .45s}
 .promise:hover{transform:translateY(-5px);border-color:var(--gold)}
-.promise .tick{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(232,111,138,.2);border:1px solid var(--rose);color:var(--rose-soft);font-size:.95rem}
+.promise .tick{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(232,111,138,.2);border:1px solid var(--rose);color:var(--rose-soft);font-size:.95rem;transform:scale(0);transition:transform .6s cubic-bezier(.3,1.6,.5,1) .3s}
+.promise.in .tick{transform:scale(1)}
 .promise p{font-size:1.1rem}
-.promise.reveal .tick{transform:scale(0);transition:transform .6s cubic-bezier(.3,1.6,.5,1) .3s}
-.promise.reveal.in .tick{transform:scale(1)}
 
 /* ---------- Proposal / beach ---------- */
-#proposal{min-height:100vh;padding:0;overflow:hidden;align-items:stretch;justify-content:flex-start}
-.beach{position:relative;flex:1;min-height:100vh;width:100%;overflow:hidden;
-  background:
-    radial-gradient(circle at 50% 100%,rgba(255,138,76,.35),transparent 45%),
-    linear-gradient(180deg,#05020a 0%,#1a0614 38%,#4a0e1f 62%,#8a2a3d 74%,#ff8a4c 80%,#2a0712 81%,#0c0510 100%)}
-.beach-moon{position:absolute;top:9%;left:14%;width:clamp(60px,8vw,100px);aspect-ratio:1;border-radius:50%;
-  background:radial-gradient(circle at 35% 35%,#fffaf0,#f1dca7 65%);box-shadow:0 0 90px 30px rgba(241,220,167,.3);animation:float 10s ease-in-out infinite}
-.stars{position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 60% 15%,#fff,transparent),radial-gradient(1.5px 1.5px at 85% 40%,#fff,transparent),radial-gradient(1px 1px at 40% 50%,#fff,transparent),radial-gradient(1.5px 1.5px at 75% 8%,#fff,transparent);opacity:.7;animation:twinkle 5s ease-in-out infinite alternate}
+#proposal{min-height:100vh;padding:0;align-items:stretch;justify-content:flex-start}
+.beach{position:relative;flex:1;min-height:100vh;width:100%;overflow:hidden;background:radial-gradient(circle at 50% 100%,rgba(255,138,76,.35),transparent 45%),linear-gradient(180deg,#05020a 0%,#1a0614 38%,#4a0e1f 62%,#8a2a3d 74%,#ff8a4c 80%,#2a0712 81%,#0c0510 100%)}
+.beach-moon{position:absolute;top:9%;left:14%;width:clamp(60px,8vw,100px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffaf0,#f1dca7 65%);box-shadow:0 0 90px 30px rgba(241,220,167,.3);animation:float 10s ease-in-out infinite}
+.stars{position:absolute;inset:0;opacity:.7;animation:twinkle 5s ease-in-out infinite alternate;background-image:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 60% 15%,#fff,transparent),radial-gradient(1.5px 1.5px at 85% 40%,#fff,transparent),radial-gradient(1px 1px at 40% 50%,#fff,transparent),radial-gradient(1.5px 1.5px at 75% 8%,#fff,transparent)}
 @keyframes twinkle{from{opacity:.4}to{opacity:.9}}
 .ocean{position:absolute;left:-10%;right:-10%;bottom:0;height:24%;overflow:hidden}
-.ocean::before,.ocean::after{content:"";position:absolute;left:0;width:200%;height:100%;
-  background:repeating-radial-gradient(ellipse at 50% 0%,rgba(241,220,167,.18) 0 2px,transparent 2px 40px,rgba(13,7,16,.0) 40px 60px);animation:wave 9s linear infinite}
+.ocean::before,.ocean::after{content:"";position:absolute;left:0;width:200%;height:100%;background:repeating-radial-gradient(ellipse at 50% 0%,rgba(241,220,167,.18) 0 2px,transparent 2px 40px);animation:wave 9s linear infinite}
 .ocean::after{top:18%;opacity:.6;animation-duration:14s;animation-direction:reverse}
 @keyframes wave{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .sand{position:absolute;left:0;right:0;bottom:0;height:12%;background:linear-gradient(180deg,#2a0712,#0c0510)}
-.fireworks-sky{position:absolute;inset:0;pointer-events:none}
 .heart-glow{position:absolute;left:50%;top:22%;transform:translate(-50%,-50%);width:clamp(140px,22vw,260px);aspect-ratio:1;animation:heartPulse 3s ease-in-out infinite}
 .heart-glow svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 30px rgba(232,111,138,.9)) drop-shadow(0 0 80px rgba(232,111,138,.5))}
 @keyframes heartPulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.07)}}
-.arch{position:absolute;left:50%;bottom:17%;transform:translateX(-50%);width:min(70vw,420px);height:min(60vh,380px);
-  border:6px solid transparent;border-radius:999px 999px 0 0;border-image:none;
-  background:
-    radial-gradient(circle at 12% 18%,#e8476b 0 14px,transparent 15px),
-    radial-gradient(circle at 26% 6%,#ff8fa6 0 12px,transparent 13px),
-    radial-gradient(circle at 42% 2%,#c2243f 0 13px,transparent 14px),
-    radial-gradient(circle at 58% 2%,#ffb3c1 0 12px,transparent 13px),
-    radial-gradient(circle at 74% 6%,#e8476b 0 14px,transparent 15px),
-    radial-gradient(circle at 88% 18%,#c2243f 0 12px,transparent 13px),
-    radial-gradient(circle at 6% 40%,#ff8fa6 0 12px,transparent 13px),
-    radial-gradient(circle at 94% 40%,#e8476b 0 12px,transparent 13px),
-    linear-gradient(180deg,rgba(241,220,167,.12),transparent 40%);
-  box-shadow:inset 0 0 60px rgba(241,220,167,.15),0 0 60px rgba(232,111,138,.25);opacity:.92;animation:archIn 2.2s ease both}
-.arch::before{content:"";position:absolute;inset:-6px;border-radius:inherit;border:1px solid rgba(241,220,167,.35)}
+.arch{position:absolute;left:50%;bottom:17%;transform:translateX(-50%);width:min(70vw,420px);height:min(60vh,380px);border-radius:999px 999px 0 0;box-shadow:inset 0 0 60px rgba(241,220,167,.15),0 0 60px rgba(232,111,138,.25);opacity:.92;animation:archIn 2.2s var(--ease) both;background:radial-gradient(circle at 12% 18%,#e8476b 0 14px,transparent 15px),radial-gradient(circle at 26% 6%,#ff8fa6 0 12px,transparent 13px),radial-gradient(circle at 42% 2%,#c2243f 0 13px,transparent 14px),radial-gradient(circle at 58% 2%,#ffb3c1 0 12px,transparent 13px),radial-gradient(circle at 74% 6%,#e8476b 0 14px,transparent 15px),radial-gradient(circle at 88% 18%,#c2243f 0 12px,transparent 13px),radial-gradient(circle at 6% 40%,#ff8fa6 0 12px,transparent 13px),radial-gradient(circle at 94% 40%,#e8476b 0 12px,transparent 13px),linear-gradient(180deg,rgba(241,220,167,.12),transparent 40%)}
 @keyframes archIn{from{opacity:0;transform:translateX(-50%) translateY(30px) scale(.94)}to{opacity:.92;transform:translateX(-50%)}}
 .lights{position:absolute;inset:0;pointer-events:none}
 .lights i{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--gold-soft);box-shadow:0 0 10px 3px rgba(241,220,167,.7);animation:twinkleLight 2.6s ease-in-out infinite}
 @keyframes twinkleLight{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
 .candle{position:absolute;bottom:14%;width:10px;height:22px;background:linear-gradient(var(--ivory),#e7d9bd);border-radius:3px}
-.candle::before{content:"";position:absolute;left:50%;top:-16px;width:8px;height:14px;transform:translateX(-50%);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle,#fff4c8,#ffb347 60%,transparent 70%);box-shadow:0 0 18px 6px rgba(255,179,71,.5);animation:flicker 1.6s ease-in-out infinite}
+.candle::before{content:"";position:absolute;left:50%;top:-16px;width:8px;height:14px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,#fff4c8,#ffb347 60%,transparent 70%);box-shadow:0 0 18px 6px rgba(255,179,71,.5);animation:flicker 1.6s ease-in-out infinite}
 @keyframes flicker{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(.85,1.1)}}
 .petal-float{position:absolute;bottom:-20px;width:14px;height:20px;border-radius:50% 0 50% 0;background:linear-gradient(135deg,#ff8fa6,#c2243f);opacity:.75;animation:petalUp linear infinite}
 @keyframes petalUp{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.8}100%{transform:translateY(-110vh) rotate(540deg);opacity:0}}
-.hearts-rise{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}
-.hearts-rise span{position:absolute;bottom:-40px;font-size:1.6rem;animation:heartRise linear forwards}
+.hearts-rise{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:85}
+.hearts-rise span{position:absolute;bottom:-40px;animation:heartRise linear forwards}
 @keyframes heartRise{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
-.prop-content{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:clamp(56px,9vh,90px) 20px 0;text-align:center}
-.prop-intro{max-width:620px;font-size:clamp(1.15rem,2.6vw,1.5rem);color:rgba(253,246,236,.95);text-shadow:0 2px 14px rgba(0,0,0,.6)}
-.prop-q{margin-top:clamp(14px,3vh,28px);font-family:var(--script);font-size:clamp(2.2rem,8vw,5.2rem);line-height:1.05;color:var(--gold-soft);
-  text-shadow:0 0 30px rgba(232,111,138,.7),0 3px 14px rgba(0,0,0,.6);max-width:14ch}
-.prop-q .word{display:inline-block;opacity:0;transform:translateY(20px) scale(.9);filter:blur(6px);animation:wordIn .8s cubic-bezier(.2,.7,.2,1) forwards}
+.prop-content{position:relative;min-height:100vh;z-index:6;display:flex;flex-direction:column;align-items:center;padding:clamp(60px,9vh,90px) 20px clamp(160px,26vh,240px);text-align:center}
+.prop-intro{max-width:620px;font-size:clamp(1.15rem,2.6vw,1.5rem);text-shadow:0 2px 14px rgba(0,0,0,.6);opacity:0;transition:opacity 1.6s}
+.prop-intro.in{opacity:1}
+.prop-q{margin-top:clamp(14px,3vh,28px);font-family:var(--script);font-size:clamp(2.2rem,8vw,5.2rem);line-height:1.05;color:var(--gold-soft);text-shadow:0 0 30px rgba(232,111,138,.7),0 3px 14px rgba(0,0,0,.6);max-width:14ch}
+.prop-q .word{display:inline-block;opacity:0;transform:translateY(20px) scale(.9);filter:blur(6px);animation:wordIn .8s var(--ease) forwards}
 @keyframes wordIn{to{opacity:1;transform:none;filter:none}}
-.prop-sub{margin-top:1.1rem;max-width:560px;font-size:clamp(1.05rem,2.3vw,1.3rem);color:rgba(253,246,236,.92);text-shadow:0 2px 12px rgba(0,0,0,.7);opacity:0;transition:opacity 1.2s}
+.prop-sub{margin-top:1.1rem;max-width:560px;font-size:clamp(1.05rem,2.3vw,1.3rem);text-shadow:0 2px 12px rgba(0,0,0,.7);opacity:0;transition:opacity 1.2s}
 .prop-sub.show{opacity:1}
-.choices{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:clamp(20px,4vh,34px);opacity:0;transform:translateY(20px);transition:opacity 1s,transform 1s}
+
+/* Ring box stage */
+.ringbox-stage{margin-top:clamp(18px,3vh,30px);display:flex;flex-direction:column;align-items:center;gap:14px;opacity:0;transform:translateY(20px);transition:opacity 1s,transform 1s}
+.ringbox-stage.show{opacity:1;transform:none}
+.ringbox{position:relative;width:150px;height:110px;cursor:pointer;perspective:600px;outline:none}
+.ringbox .base{position:absolute;inset:auto 0 0 0;height:70px;background:linear-gradient(160deg,#7a0f2b,#3a0716);border-radius:10px;box-shadow:0 14px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.15);border:1px solid rgba(241,220,167,.4)}
+.ringbox .lid{position:absolute;top:0;left:0;right:0;height:48px;background:linear-gradient(160deg,#9b1d3e,#4a0e1f);border-radius:10px 10px 4px 4px;border:1px solid rgba(241,220,167,.5);transform-origin:left center;transition:transform 1.1s var(--ease)}
+.ringbox.open .lid{transform:rotateX(-110deg) translateY(-6px)}
+.ringbox .glow{position:absolute;left:50%;top:30px;width:120px;height:120px;transform:translate(-50%,-50%) scale(.2);border-radius:50%;background:radial-gradient(circle,rgba(255,240,200,.9),transparent 65%);opacity:0;transition:transform 1.2s var(--ease) .4s,opacity 1.2s .4s}
+.ringbox.open .glow{transform:translate(-50%,-50%) scale(1);opacity:1}
+.ring{position:absolute;left:50%;top:44px;transform:translate(-50%,-50%) scale(0);transition:transform 1s cubic-bezier(.3,1.5,.5,1) .6s}
+.ringbox.open .ring{transform:translate(-50%,-50%) scale(1)}
+.ring svg{width:70px;height:70px;filter:drop-shadow(0 0 12px rgba(255,235,180,.9))}
+.ringbox-hint{font-family:var(--hand);font-size:1.15rem;color:var(--gold-soft)}
+.choices{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:clamp(14px,3vh,24px);opacity:0;transform:translateY(20px);transition:opacity 1s,transform 1s}
 .choices.show{opacity:1;transform:none}
 .choices .btn{box-shadow:0 14px 40px rgba(232,111,138,.55)}
-.choices .btn-ghost{background:rgba(13,7,16,.45);color:var(--ivory)}
-.panel{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(8,3,10,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.panel.show{display:flex;animation:fadeIn .8s ease}
+.choices[hidden]{display:none}
+.choices .btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* ---------- Ring-on-finger cinematic ---------- */
+#ringScene{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 60%,#2a0712,#050208 75%);opacity:0;transition:opacity 1.2s}
+#ringScene.show{display:flex}
+#ringScene.on{opacity:1}
+.spot{position:absolute;inset:-20%;background:radial-gradient(circle at 50% 40%,rgba(255,240,210,.35),transparent 40%);opacity:0;transition:opacity 2s}
+#ringScene.on .spot{opacity:1}
+.ring-caption{position:absolute;bottom:12%;left:0;right:0;text-align:center;font-family:var(--script);font-size:clamp(2rem,6vw,3.6rem);color:var(--gold-soft);text-shadow:0 0 30px rgba(232,111,138,.7);opacity:0;transition:opacity 1.2s}
+.ring-caption.show{opacity:1}
+.hand{position:relative;width:min(70vw,380px);height:min(80vh,520px)}
+.hand svg{width:100%;height:100%;overflow:visible}
+.skin{fill:url(#skinGrad);filter:drop-shadow(0 20px 40px rgba(0,0,0,.6))}
+.finger-ring{transform:translateY(-260px);opacity:0;transition:transform 2.6s cubic-bezier(.3,.9,.3,1),opacity 1s}
+#ringScene.slide .finger-ring{transform:translateY(0);opacity:1}
+.ring-sparkle{animation:twinkleRing 1.6s ease-in-out infinite}
+@keyframes twinkleRing{0%,100%{opacity:.3;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}}
+.ring-bloom{position:absolute;left:50%;top:50%;width:300px;height:300px;transform:translate(-50%,-50%) scale(0);border-radius:50%;background:radial-gradient(circle,rgba(255,240,200,.55),transparent 65%);pointer-events:none;transition:transform 1.4s ease,opacity 1.4s;opacity:0}
+#ringScene.bloom .ring-bloom{transform:translate(-50%,-50%) scale(2.4);opacity:1}
+.skip-ring{position:absolute;top:18px;right:18px;z-index:2;font-family:var(--serif);color:var(--gold-soft);opacity:.7;padding:6px 12px;border:1px solid var(--glass-border);border-radius:999px;background:rgba(13,7,16,.5)}
+
+/* ---------- Yes celebration panel ---------- */
+.panel{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(8,3,10,.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.panel.show{display:flex;animation:fadeIn .9s ease}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .panel-box{max-width:620px;width:100%;padding:clamp(28px,5vw,48px);text-align:center;position:relative;max-height:92vh;overflow:auto}
 .panel-box h3{font-family:var(--script);font-size:clamp(2rem,6vw,3.2rem);color:var(--gold-soft);line-height:1.15;margin-bottom:.6rem}
@@ -256,17 +290,16 @@ h2 .script{font-family:var(--script);font-size:1.25em;color:var(--rose-soft);dis
 /* ---------- Motion preferences ---------- */
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
-  .reveal{opacity:1;transform:none;filter:none}
+  .grain{display:none}
+  .reveal,.split .ch{opacity:1;transform:none;filter:none}
 }
-
-/* ---------- Small screens ---------- */
 @media (max-width:480px){
   .card-grid{grid-template-columns:1fr}
   .dream{padding-left:70px}
   .timeline::before{left:22px}
   .dream .num{left:6px;width:30px;height:30px}
   .arch{bottom:20%}
-  .btn{width:100%;justify-content:center}
+  .btn{width:100%}
   .choices{flex-direction:column;align-items:stretch;width:100%;padding:0 10px}
 }
 </style>
@@ -280,13 +313,20 @@ h2 .script{font-family:var(--script);font-size:1.25em;color:var(--rose-soft);dis
 
 <canvas id="bg" aria-hidden="true"></canvas>
 <canvas id="fw" aria-hidden="true"></canvas>
+<div class="lens" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
+<div class="letterbox top" aria-hidden="true"></div>
+<div class="letterbox bottom" aria-hidden="true"></div>
+<div class="flash" id="flash" aria-hidden="true"></div>
+<div class="fade-black" id="fadeBlack" aria-hidden="true"></div>
 
 <nav id="nav" aria-label="Section navigation">
   <a href="#open" aria-label="Opening"></a>
   <a href="#special" aria-label="Why you are special"></a>
   <a href="#sorry" aria-label="An apology"></a>
   <a href="#feel" aria-label="What I feel"></a>
+  <a href="#feelings" aria-label="Feelings"></a>
   <a href="#dreams" aria-label="Our dreams"></a>
   <a href="#promises" aria-label="Promises"></a>
   <a href="#proposal" aria-label="The proposal"></a>
@@ -299,26 +339,24 @@ h2 .script{font-family:var(--script);font-size:1.25em;color:var(--rose-soft);dis
 
 <main>
 
-<!-- 2. Opening -->
+<!-- Opening -->
 <section id="open">
-  <div class="hero-sky" aria-hidden="true"></div>
-  <div class="moon" aria-hidden="true"></div>
+  <div class="hero-sky" id="heroSky" aria-hidden="true"></div>
+  <div class="moon" id="heroMoon" aria-hidden="true"></div>
   <div class="wrap">
     <p class="eyebrow reveal">a surprise, just for you</p>
     <h1 class="hero-title reveal d1">Hey Avani... ❤️</h1>
     <p class="hero-sub reveal d2">I have something special for you. Something I've wanted to express from the deepest corner of my heart.</p>
-    <div class="hero-cta reveal d3">
-      <button class="btn" id="openEnvelope">Open Your Little Surprise 💌</button>
-    </div>
+    <div class="hero-cta reveal d3"><button class="btn" id="openEnvelope">Open Your Little Surprise 💌</button></div>
   </div>
   <div class="scroll-hint" aria-hidden="true">scroll</div>
 </section>
 
-<!-- 3. Why you are special -->
+<!-- Why special -->
 <section id="special">
   <div class="wrap">
     <p class="eyebrow reveal">for you, Avani</p>
-    <h2 class="reveal d1">Do You Know How Special You Are?</h2>
+    <h2 class="split" data-split>Do You Know How Special You Are?</h2>
     <div class="card-grid">
       <div class="glass mini-card reveal d1"><span class="ico" aria-hidden="true">✦</span><p>Your smile is one of my favourite things.</p></div>
       <div class="glass mini-card reveal d2"><span class="ico" aria-hidden="true">✦</span><p>Your happiness matters to me.</p></div>
@@ -332,11 +370,11 @@ h2 .script{font-family:var(--script);font-size:1.25em;color:var(--rose-soft);dis
   </div>
 </section>
 
-<!-- 4. Apology -->
+<!-- Apology -->
 <section id="sorry">
   <div class="wrap">
     <p class="eyebrow reveal">from my heart</p>
-    <h2 class="reveal d1">Before I Tell You About My Love, I Want to Say Sorry.</h2>
+    <h2 class="split" data-split>Before I Tell You About My Love, I Want to Say Sorry.</h2>
     <div class="glass letter-box reveal d2">
       <p class="salutation">My dearest Avani,</p>
       <p>I know I am not perfect. There have been moments when my mistakes, words, reactions, or behaviour may have hurt you.</p>
@@ -350,12 +388,12 @@ h2 .script{font-family:var(--script);font-size:1.25em;color:var(--rose-soft);dis
   </div>
 </section>
 
-<!-- 5. What I feel -->
+<!-- What I feel -->
 <section id="feel">
   <div class="wrap">
     <p class="eyebrow reveal">a little more honesty</p>
-    <h2 class="reveal d1">Things My Heart Wants You to Know</h2>
-    <div class="scroll-letter glass reveal d2" style="padding:clamp(26px,5vw,48px)">
+    <h2 class="split" data-split>Things My Heart Wants You to Know</h2>
+    <div class="scroll-letter glass reveal d2">
       <p class="big">My Avani,</p>
       <p>I don't just want to exchange I love you messages every day.</p>
       <p>I want to know how your day went, what made you smile, what made you upset, what you're dreaming about, and what you want to achieve in life.</p>
@@ -368,11 +406,41 @@ h2 .script{font-family:var(--script);font-size:1.25em;color:var(--rose-soft);dis
   </div>
 </section>
 
-<!-- 6. Dreams -->
+<!-- NEW: Feelings -->
+<section id="feelings">
+  <div class="wrap">
+    <p class="eyebrow reveal">what you do to my heart</p>
+    <h2 class="split" data-split>Every Feeling, Every Heartbeat</h2>
+    <svg class="heartbeat reveal" id="ecg" viewBox="0 0 620 110" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 55 L180 55 L200 55 L215 30 L230 80 L245 10 L260 90 L275 55 L330 55 L345 40 L360 55 L620 55"/>
+    </svg>
+    <div class="feel-chips reveal d1">
+      <span class="chip"><span>🌙</span>Calm</span>
+      <span class="chip"><span>🏡</span>Home</span>
+      <span class="chip"><span>🦋</span>Butterflies</span>
+      <span class="chip"><span>🛡️</span>Safe</span>
+      <span class="chip"><span>🌅</span>Hope</span>
+      <span class="chip"><span>🤍</span>Belonging</span>
+      <span class="chip"><span>✨</span>Wonder</span>
+      <span class="chip"><span>🫶</span>Gratitude</span>
+    </div>
+    <div class="feel-meter glass reveal d2" id="meter" style="padding:24px">
+      <div class="row"><span>Missing you</span><span>always</span></div>
+      <div class="bar"><i style="--w:96%"></i></div>
+      <div class="row" style="margin-top:1.2rem"><span>Smiling because of you</span><span>every day</span></div>
+      <div class="bar"><i style="--w:100%"></i></div>
+      <div class="row" style="margin-top:1.2rem"><span>Wanting to be better</span><span>ongoing</span></div>
+      <div class="bar"><i style="--w:100%"></i></div>
+    </div>
+    <p class="feel-line reveal">Every beat of my heart keeps finding its way back to you.</p>
+  </div>
+</section>
+
+<!-- Dreams -->
 <section id="dreams">
   <div class="wrap">
     <p class="eyebrow reveal">the road ahead</p>
-    <h2 class="reveal d1">Not Just Love. A Whole Life Together.</h2>
+    <h2 class="split" data-split>Not Just Love. A Whole Life Together.</h2>
     <div class="timeline" id="timeline">
       <div class="glass dream reveal d1"><span class="num">01</span><h3>Our Careers</h3><p>We both work hard, develop our skills, achieve our professional goals, and celebrate each other's success.</p></div>
       <div class="glass dream reveal d2"><span class="num">02</span><h3>Our Dreams</h3><p>We encourage each other to dream bigger and never become obstacles to one another's ambitions.</p></div>
@@ -385,11 +453,11 @@ h2 .script{font-family:var(--script);font-size:1.25em;color:var(--rose-soft);dis
   </div>
 </section>
 
-<!-- 7. Promises -->
+<!-- Promises -->
 <section id="promises">
   <div class="wrap">
     <p class="eyebrow reveal">my word to you</p>
-    <h2 class="reveal d1">Promises I Want to Make to You</h2>
+    <h2 class="split" data-split>Promises I Want to Make to You</h2>
     <div class="card-grid">
       <div class="glass promise reveal d1"><span class="tick">✓</span><p>I promise to respect your individuality.</p></div>
       <div class="glass promise reveal d2"><span class="tick">✓</span><p>I promise to support your career and ambitions.</p></div>
@@ -404,7 +472,7 @@ h2 .script{font-family:var(--script);font-size:1.25em;color:var(--rose-soft);dis
   </div>
 </section>
 
-<!-- 8 & 9. Proposal -->
+<!-- Proposal -->
 <section id="proposal" aria-label="The proposal">
   <div class="beach">
     <div class="stars" aria-hidden="true"></div>
@@ -420,8 +488,6 @@ h2 .script{font-family:var(--script);font-size:1.25em;color:var(--rose-soft);dis
     <div class="candle" style="left:20%;bottom:11%;transform:scale(.8)" aria-hidden="true"></div>
     <div class="candle" style="right:14%" aria-hidden="true"></div>
     <div class="candle" style="right:22%;bottom:11%;transform:scale(.8)" aria-hidden="true"></div>
-    <div class="fireworks-sky" aria-hidden="true"></div>
-    <div class="hearts-rise" id="heartsRise" aria-hidden="true"></div>
 
     <div class="prop-content">
       <p class="prop-intro" id="propIntro">Avani, out of all the beautiful possibilities life could offer me, you are the person I wish to build something beautiful with.</p>
@@ -436,7 +502,24 @@ h2 .script{font-family:var(--script);font-size:1.25em;color:var(--rose-soft);dis
         <span class="word" style="animation-delay:1.95s">MAN?</span> ❤️
       </h2>
       <p class="prop-sub" id="propSub">Will you give us a chance to build a beautiful relationship filled with love, respect, loyalty, understanding, growth, and endless memories?</p>
-      <div class="choices" id="choices">
+
+      <div class="ringbox-stage" id="ringStage">
+        <p class="ringbox-hint" id="ringHint">Before you answer… there's something for you. Tap the box.</p>
+        <div class="ringbox" id="ringbox" role="button" tabindex="0" aria-label="Open the ring box" aria-pressed="false">
+          <div class="glow"></div>
+          <div class="ring" aria-hidden="true">
+            <svg viewBox="0 0 80 80"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4d6"/><stop offset=".5" stop-color="#d4af6a"/><stop offset="1" stop-color="#9a7430"/></linearGradient></defs>
+              <ellipse cx="40" cy="50" rx="24" ry="24" fill="none" stroke="url(#gold)" stroke-width="6"/>
+              <path d="M30 26 L40 12 L50 26 L40 34 Z" fill="#f7c6d1" stroke="#fff4d6" stroke-width="1.5"/>
+              <path d="M34 26 L40 18 L46 26" fill="none" stroke="#fff" stroke-width="1" opacity=".7"/>
+            </svg>
+          </div>
+          <div class="lid"></div>
+          <div class="base"></div>
+        </div>
+      </div>
+
+      <div class="choices" id="choices" hidden>
         <button class="btn" id="yesBtn">Yes, Let's Build Our Little World ❤️</button>
         <button class="btn btn-ghost" id="timeBtn">I Need Some Time 🥹</button>
       </div>
@@ -444,7 +527,37 @@ h2 .script{font-family:var(--script);font-size:1.25em;color:var(--rose-soft);dis
   </div>
 </section>
 
-<!-- Yes panel -->
+<!-- Ring-on-finger cinematic (plays after Yes) -->
+<div id="ringScene" role="dialog" aria-modal="true" aria-label="Ring celebration">
+  <div class="spot"></div>
+  <div class="ring-bloom"></div>
+  <button class="skip-ring" id="skipRing">Skip</button>
+  <div class="hand">
+    <svg viewBox="0 0 300 500" aria-hidden="true">
+      <defs>
+        <linearGradient id="skinGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6d2bd"/><stop offset="1" stop-color="#d9a486"/></linearGradient>
+        <linearGradient id="ringG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4d6"/><stop offset=".5" stop-color="#e2bd77"/><stop offset="1" stop-color="#8f6a2a"/></linearGradient>
+      </defs>
+      <!-- palm & fingers (soft, stylized) -->
+      <path class="skin" d="M90 500 C80 420 70 360 92 300 L92 210 C92 190 110 180 118 196 L118 290 L132 290 L132 160 C132 140 150 136 156 152 L156 290 L170 290 L170 170 C170 150 188 146 194 164 L194 300 L204 300 L204 210 C204 192 220 188 226 204 L226 360 C226 420 220 460 210 500 Z"/>
+      <!-- ring finger (fourth finger, slightly shorter) -->
+      <g>
+        <path class="skin" d="M170 300 L170 240 C170 228 182 224 186 236 L186 300 Z" opacity="0"/>
+      </g>
+      <!-- ring on finger -->
+      <g class="finger-ring" id="fingerRing">
+        <ellipse cx="180" cy="262" rx="15" ry="7" fill="none" stroke="url(#ringG)" stroke-width="5"/>
+        <path d="M172 252 L180 240 L188 252 L180 258 Z" fill="#f7c6d1" stroke="#fff4d6" stroke-width="1"/>
+        <path d="M176 252 L180 246 L184 252" fill="none" stroke="#fff" stroke-width=".8" opacity=".8"/>
+        <circle class="ring-sparkle" cx="165" cy="236" r="2.5" fill="#fff"/>
+        <circle class="ring-sparkle" cx="196" cy="246" r="2" fill="#fff" style="animation-delay:.5s"/>
+      </g>
+    </svg>
+  </div>
+  <p class="ring-caption" id="ringCaption">Forever starts with one yes ❤️</p>
+</div>
+
+<!-- Yes celebration -->
 <div class="panel" id="yesPanel" role="dialog" aria-modal="true" aria-labelledby="yesTitle">
   <div class="glass panel-box">
     <button class="panel-close" data-close aria-label="Close">×</button>
@@ -468,11 +581,33 @@ h2 .script{font-family:var(--script);font-size:1.25em;color:var(--rose-soft);dis
   </div>
 </div>
 
-<!-- 10. Final -->
+<!-- Envelope -->
+<div id="envelope" role="dialog" aria-modal="true" aria-labelledby="envTitle">
+  <div class="env-stage">
+    <button class="env-close" id="envClose" aria-label="Close letter">×</button>
+    <h2 id="envTitle" class="sr-only">A letter for Avani</h2>
+    <div class="env" id="env" role="button" tabindex="0" aria-label="Open the envelope">
+      <div class="env-body"></div>
+      <div class="letter">
+        <p>Hey Avani... ❤️</p>
+        <p style="margin-top:.6rem">I have something special for you. Something I've wanted to express from the deepest corner of my heart.</p>
+        <p class="sig">— Rudra</p>
+      </div>
+      <div class="env-flap"></div>
+      <div class="env-seal" aria-hidden="true">♥</div>
+    </div>
+    <div class="env-actions" id="envActions">
+      <button class="btn" id="enterBtn">Enter Our Little World</button>
+      <p class="env-hint">tap the envelope to open it</p>
+    </div>
+  </div>
+</div>
+
+<!-- Final -->
 <section id="final">
   <div class="wrap">
     <p class="eyebrow reveal">a letter for forever</p>
-    <h2 class="reveal d1">My Favourite Person</h2>
+    <h2 class="split" data-split>My Favourite Person</h2>
     <div class="glass final-letter reveal d2">
       <p class="salutation">My favourite person, Avani,</p>
       <p>I don't know exactly what tomorrow holds for us, but I know what I wish for.</p>
@@ -492,98 +627,71 @@ h2 .script{font-family:var(--script);font-size:1.25em;color:var(--rose-soft);dis
 
 </main>
 
-<!-- Envelope overlay -->
-<div id="envelope" role="dialog" aria-modal="true" aria-labelledby="envTitle">
-  <div class="env-stage">
-    <button class="env-close" id="envClose" aria-label="Close letter">×</button>
-    <h2 id="envTitle" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">A letter for Avani</h2>
-    <div class="env" id="env" role="button" tabindex="0" aria-label="Open the envelope">
-      <div class="env-body"></div>
-      <div class="letter">
-        <p>Hey Avani... ❤️</p>
-        <p style="margin-top:.6rem">I have something special for you. Something I've wanted to express from the deepest corner of my heart.</p>
-        <p class="sig">— Rudra</p>
-      </div>
-      <div class="env-flap"></div>
-      <div class="env-seal" aria-hidden="true">♥</div>
-    </div>
-    <div class="env-actions" id="envActions">
-      <button class="btn" id="enterBtn">Enter Our Little World</button>
-      <p class="env-hint">tap the envelope to open it</p>
-    </div>
-  </div>
-</div>
-
 <script>
 (() => {
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+  const body = document.body;
 
-  /* ---------- Loader ---------- */
+  /* ---------- Cinematic intro: loader -> letterbox bars open -> lens glow ---------- */
+  body.classList.add("lb-on");
   window.addEventListener("load", () => {
-    setTimeout(() => $("#loader").classList.add("done"), reduced ? 0 : 1400);
+    setTimeout(() => {
+      $("#loader").classList.add("done");
+      setTimeout(() => { body.classList.remove("lb-on"); body.classList.add("cine-off"); body.classList.add("lens-on"); }, reduced ? 0 : 1800);
+    }, reduced ? 0 : 1400);
   });
 
-  /* ---------- Background particles (petals + sparkles) ---------- */
+  /* ---------- Canvas: petals/sparkles + fireworks ---------- */
   const bg = $("#bg"), bctx = bg.getContext("2d");
-  let W, H, DPR = Math.min(window.devicePixelRatio || 1, 2);
-  const particles = [];
+  const fw = $("#fw"), fctx = fw.getContext("2d");
+  let W, H, DPR = Math.min(devicePixelRatio || 1, 2);
+  const particles = [], sparks = [];
   function resize() {
     W = bg.width = fw.width = innerWidth * DPR;
     H = bg.height = fw.height = innerHeight * DPR;
     bg.style.width = fw.style.width = innerWidth + "px";
     bg.style.height = fw.style.height = innerHeight + "px";
   }
-  const fw = $("#fw"), fctx = fw.getContext("2d");
   function makeParticle(initial) {
     const petal = Math.random() < .6;
-    return {
-      x: Math.random() * W, y: initial ? Math.random() * H : H + 20 * DPR,
+    return { x: Math.random() * W, y: initial ? Math.random() * H : H + 20 * DPR,
       s: (petal ? 6 + Math.random() * 6 : 1 + Math.random() * 2) * DPR,
       vy: (petal ? .35 + Math.random() * .6 : .15 + Math.random() * .3) * DPR,
-      vx: (Math.random() - .5) * .4 * DPR,
-      r: Math.random() * Math.PI * 2, vr: (Math.random() - .5) * .03,
-      petal, a: .4 + Math.random() * .5, tw: Math.random() * 6.28
-    };
+      vx: (Math.random() - .5) * .4 * DPR, r: Math.random() * 6.28, vr: (Math.random() - .5) * .03,
+      petal, a: .4 + Math.random() * .5, tw: Math.random() * 6.28 };
   }
   function initParticles() {
     particles.length = 0;
-    const count = reduced ? 18 : Math.min(90, Math.floor(innerWidth / 14));
-    for (let i = 0; i < count; i++) particles.push(makeParticle(true));
+    const n = reduced ? 16 : Math.min(100, Math.floor(innerWidth / 13));
+    for (let i = 0; i < n; i++) particles.push(makeParticle(true));
   }
   function drawBg(t) {
     bctx.clearRect(0, 0, W, H);
     for (const p of particles) {
       p.y -= p.vy; p.x += p.vx + Math.sin(t / 1000 + p.tw) * .15 * DPR; p.r += p.vr;
       if (p.y < -30 * DPR) Object.assign(p, makeParticle(false));
-      bctx.save();
-      bctx.translate(p.x, p.y); bctx.rotate(p.r);
+      bctx.save(); bctx.translate(p.x, p.y); bctx.rotate(p.r);
       if (p.petal) {
         bctx.globalAlpha = p.a * .8;
         const g = bctx.createLinearGradient(0, -p.s, 0, p.s);
         g.addColorStop(0, "#f7c6d1"); g.addColorStop(1, "#c2243f");
-        bctx.fillStyle = g;
-        bctx.beginPath(); bctx.ellipse(0, 0, p.s * .5, p.s, 0, 0, Math.PI * 2); bctx.fill();
+        bctx.fillStyle = g; bctx.beginPath(); bctx.ellipse(0, 0, p.s * .5, p.s, 0, 0, 6.283); bctx.fill();
       } else {
         const tw = (Math.sin(t / 400 + p.tw) + 1) / 2;
-        bctx.globalAlpha = p.a * (.3 + tw * .7);
-        bctx.fillStyle = "#f1dca7";
+        bctx.globalAlpha = p.a * (.3 + tw * .7); bctx.fillStyle = "#f1dca7";
         bctx.shadowColor = "#f1dca7"; bctx.shadowBlur = 8 * DPR;
-        bctx.beginPath(); bctx.arc(0, 0, p.s, 0, Math.PI * 2); bctx.fill();
+        bctx.beginPath(); bctx.arc(0, 0, p.s, 0, 6.283); bctx.fill();
       }
       bctx.restore();
     }
   }
-
-  /* ---------- Fireworks ---------- */
-  const sparks = [];
-  let fwActive = false, fwTimer = null;
-  function burst(x, y, hue) {
-    const n = reduced ? 20 : 70;
+  function burst(x, y, hue, count) {
+    const n = reduced ? 16 : count || 80;
     for (let i = 0; i < n; i++) {
-      const a = Math.random() * Math.PI * 2, sp = (1.5 + Math.random() * 4.5) * DPR;
-      sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, hue: hue + (Math.random() * 30 - 15) });
+      const a = Math.random() * 6.283, sp = (1.5 + Math.random() * 4.8) * DPR;
+      sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, hue: hue + (Math.random() * 40 - 20) });
     }
   }
   function drawFw() {
@@ -591,184 +699,229 @@ h2 .script{font-family:var(--script);font-size:1.25em;color:var(--rose-soft);dis
     fctx.globalCompositeOperation = "lighter";
     for (let i = sparks.length - 1; i >= 0; i--) {
       const s = sparks[i];
-      s.x += s.vx; s.y += s.vy; s.vy += .045 * DPR; s.vx *= .985; s.life -= .012;
+      s.x += s.vx; s.y += s.vy; s.vy += .045 * DPR; s.vx *= .985; s.life -= .011;
       if (s.life <= 0) { sparks.splice(i, 1); continue; }
       fctx.fillStyle = `hsla(${s.hue},90%,65%,${s.life})`;
-      fctx.beginPath(); fctx.arc(s.x, s.y, 2.2 * DPR * s.life + .5, 0, Math.PI * 2); fctx.fill();
+      fctx.beginPath(); fctx.arc(s.x, s.y, 2.2 * DPR * s.life + .5, 0, 6.283); fctx.fill();
     }
     fctx.globalCompositeOperation = "source-over";
   }
-  function startFireworks(duration = 6000) {
-    if (fwActive) return;
-    fwActive = true;
+  let fwTimer = null, fwActive = false;
+  function startFireworks(duration = 7000) {
+    if (fwActive) return; fwActive = true;
     const end = performance.now() + duration;
     const tick = () => {
       if (performance.now() > end) { fwActive = false; return; }
-      burst(W * (.15 + Math.random() * .7), H * (.12 + Math.random() * .4), Math.random() * 360);
-      fwTimer = setTimeout(tick, 600 + Math.random() * 700);
+      burst(W * (.12 + Math.random() * .76), H * (.1 + Math.random() * .4), Math.random() * 360);
+      fwTimer = setTimeout(tick, 500 + Math.random() * 650);
     };
     tick();
   }
-
-  /* ---------- Main loop ---------- */
-  let last = 0;
-  function loop(t) {
-    if (!reduced) {
-      drawBg(t);
-      drawFw();
-    }
-    requestAnimationFrame(loop);
-  }
   resize(); initParticles();
   addEventListener("resize", () => { resize(); initParticles(); });
+  function loop(t) { drawBg(t); drawFw(); requestAnimationFrame(loop); }
   if (reduced) drawBg(0); else requestAnimationFrame(loop);
 
-  /* ---------- Reveal on scroll ---------- */
+  /* ---------- Parallax: hero + lens drift with scroll & pointer ---------- */
+  const heroSky = $("#heroSky"), heroMoon = $("#heroMoon"), lens = $(".lens");
+  let sy = 0;
+  addEventListener("scroll", () => { sy = scrollY; if (!reduced) { heroSky.style.transform = `translateY(${sy * .25}px)`; heroMoon.style.transform = `translateY(${sy * -.2}px)`; } }, { passive: true });
+  addEventListener("pointermove", (e) => {
+    if (reduced) return;
+    const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+    lens.style.transform = `translate(${x * 60}px,${y * 40}px)`;
+    $$(".mini-card").forEach(c => { const r = c.getBoundingClientRect(); c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px"); });
+  }, { passive: true });
+
+  /* ---------- Split-text headings (letter-by-letter cinematic reveal) ---------- */
+  $$("[data-split]").forEach(h => {
+    const text = h.textContent; h.textContent = "";
+    h.setAttribute("aria-label", text);
+    [...text].forEach((ch, i) => {
+      const s = document.createElement("span");
+      s.className = "ch"; s.setAttribute("aria-hidden", "true");
+      s.style.transitionDelay = (i * 0.028) + "s";
+      s.textContent = ch === " " ? "\u00A0" : ch;
+      h.appendChild(s);
+    });
+  });
+
+  /* ---------- Reveal observer ---------- */
   const io = new IntersectionObserver((entries) => {
     entries.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.classList.add("in");
-        if (e.target.id === "timeline") e.target.classList.add("in");
-        io.unobserve(e.target);
-      }
+      if (!e.isIntersecting) return;
+      e.target.classList.add("in");
+      if (e.target.id === "timeline") e.target.classList.add("in");
+      io.unobserve(e.target);
     });
   }, { threshold: .15, rootMargin: "0px 0px -6% 0px" });
-  $$(".reveal").forEach(el => io.observe(el));
+  $$(".reveal, [data-split], .promise, .feel-meter").forEach(el => io.observe(el));
+  $$("[data-split]").forEach(h => h.classList.add("split"));
   const tl = $("#timeline");
-  const tlIo = new IntersectionObserver(([e]) => { if (e.isIntersecting) { tl.classList.add("in"); tlIo.disconnect(); } }, { threshold: .2 });
-  tlIo.observe(tl);
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { tl.classList.add("in"); o.disconnect(); } }, { threshold: .2 }).observe(tl);
+  const ecg = $("#ecg");
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { ecg.classList.add("in"); o.disconnect(); } }, { threshold: .3 }).observe(ecg);
+  const feelSection = $("#feelings");
+  // ECG path: give it a measurable length
+  $("#ecg path").style.strokeDasharray = "1200";
 
   /* ---------- Nav active state ---------- */
   const navLinks = $$("#nav a");
   const secIo = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        navLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id));
-      }
-    });
+    entries.forEach(e => { if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id)); });
   }, { threshold: .45 });
   navLinks.forEach(a => { const s = $(a.getAttribute("href")); if (s) secIo.observe(s); });
 
   /* ---------- Envelope ---------- */
   const envelope = $("#envelope"), env = $("#env"), envActions = $("#envActions");
   let envOpened = false;
-  function showEnvelope() {
-    envelope.classList.add("show");
-    envelope.setAttribute("aria-hidden", "false");
-    setTimeout(() => $("#enterBtn").focus(), 300);
-  }
+  const showEnvelope = () => { envelope.classList.add("show"); setTimeout(() => $("#enterBtn").focus(), 300); };
+  const closeEnvelope = () => { envelope.classList.remove("show"); $("#open .btn").focus(); };
   function openEnvelope() {
-    if (envOpened) return;
-    envOpened = true;
+    if (envOpened) return; envOpened = true;
     env.classList.add("open");
     setTimeout(() => envActions.classList.add("show"), reduced ? 0 : 1500);
   }
-  function closeEnvelope() {
-    envelope.classList.remove("show");
-    $("#open .btn").focus();
-  }
-  $("#openEnvelope").addEventListener("click", () => { showEnvelope(); ensureMusicIntent(); });
+  $("#openEnvelope").addEventListener("click", showEnvelope);
   env.addEventListener("click", openEnvelope);
   env.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openEnvelope(); } });
-  $("#enterBtn").addEventListener("click", () => {
-    closeEnvelope();
-    setTimeout(() => $("#special").scrollIntoView({ behavior: reduced ? "auto" : "smooth" }), 250);
-  });
+  $("#enterBtn").addEventListener("click", () => { closeEnvelope(); setTimeout(() => $("#special").scrollIntoView({ behavior: reduced ? "auto" : "smooth" }), 250); });
   $("#envClose").addEventListener("click", closeEnvelope);
   envelope.addEventListener("click", (e) => { if (e.target === envelope) closeEnvelope(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeEnvelope(); closePanels(); } });
 
-  /* ---------- Beach: lights, hearts, petals ---------- */
+  /* ---------- Feelings: a gentle ECG line loop after reveal ---------- */
+  // handled by CSS draw + beat.
+
+  /* ---------- Beach: lights, petals ---------- */
   const lights = $("#lights");
-  const lightCount = innerWidth < 480 ? 26 : 48;
-  for (let i = 0; i < lightCount; i++) {
+  const lc = innerWidth < 480 ? 26 : 50;
+  for (let i = 0; i < lc; i++) {
     const el = document.createElement("i");
-    const y = 8 + Math.random() * 18;
     el.style.left = (Math.random() * 100) + "%";
-    el.style.top = (y + Math.sin(i) * 3) + "%";
+    el.style.top = (8 + Math.random() * 18 + Math.sin(i) * 3) + "%";
     el.style.animationDelay = (Math.random() * 2.6) + "s";
     el.style.width = el.style.height = (4 + Math.random() * 4) + "px";
     lights.appendChild(el);
   }
-  const petalHost = $("#proposal .beach");
-  if (!reduced) {
-    for (let i = 0; i < 16; i++) {
-      const p = document.createElement("span");
-      p.className = "petal-float";
-      p.style.left = (Math.random() * 100) + "%";
-      p.style.animationDuration = (9 + Math.random() * 10) + "s";
-      p.style.animationDelay = (-Math.random() * 12) + "s";
-      petalHost.appendChild(p);
-    }
+  const beach = $("#proposal .beach");
+  if (!reduced) for (let i = 0; i < 16; i++) {
+    const p = document.createElement("span");
+    p.className = "petal-float";
+    p.style.left = (Math.random() * 100) + "%";
+    p.style.animationDuration = (9 + Math.random() * 10) + "s";
+    p.style.animationDelay = (-Math.random() * 12) + "s";
+    beach.appendChild(p);
   }
-  const heartsHost = $("#heartsRise");
-  function floatHearts(count = 36) {
-    const emojis = ["❤️", "🩷", "💖", "💕", "🌹"];
+
+  /* ---------- Proposal intro sequence ---------- */
+  const propIo = new IntersectionObserver(([e], o) => {
+    if (!e.isIntersecting) return;
+    o.disconnect();
+    $("#propIntro").classList.add("in");
+    setTimeout(() => $("#propSub").classList.add("show"), reduced ? 0 : 3000);
+    setTimeout(() => $("#ringStage").classList.add("show"), reduced ? 0 : 3800);
+  }, { threshold: .35 });
+  propIo.observe($("#proposal"));
+
+  /* ---------- Ring box ---------- */
+  const ringbox = $("#ringbox"), ringHint = $("#ringHint"), choices = $("#choices");
+  let ringOpened = false;
+  function openRingBox() {
+    if (ringOpened) return; ringOpened = true;
+    ringbox.classList.add("open"); ringbox.setAttribute("aria-pressed", "true");
+    ringHint.textContent = "Avani… will you say yes to forever?";
+    if (!reduced) setTimeout(() => flash(), 900);
+    setTimeout(() => { choices.hidden = false; requestAnimationFrame(() => choices.classList.add("show")); }, reduced ? 0 : 1400);
+  }
+  ringbox.addEventListener("click", openRingBox);
+  ringbox.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openRingBox(); } });
+
+  function flash() { const f = $("#flash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
+
+  /* ---------- Panels ---------- */
+  function closePanels() { $$(".panel").forEach(p => p.classList.remove("show")); }
+  $$(".panel [data-close]").forEach(b => b.addEventListener("click", closePanels));
+  $$(".panel").forEach(p => p.addEventListener("click", (e) => { if (e.target === p) closePanels(); }));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeEnvelope(); closePanels(); endRingScene(); } });
+
+  /* ---------- Hearts overlay ---------- */
+  const heartsHost = document.createElement("div");
+  heartsHost.className = "hearts-rise"; document.body.appendChild(heartsHost);
+  function floatHearts(count = 40) {
+    const emojis = ["❤️", "🩷", "💖", "💕", "🌹", "✨"];
     for (let i = 0; i < count; i++) {
       const h = document.createElement("span");
       h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
       h.style.left = (Math.random() * 100) + "%";
-      h.style.animationDuration = (3 + Math.random() * 3) + "s";
-      h.style.animationDelay = (Math.random() * 1.2) + "s";
-      h.style.fontSize = (1 + Math.random() * 1.6) + "rem";
+      h.style.animationDuration = (3 + Math.random() * 3.5) + "s";
+      h.style.animationDelay = (Math.random() * 1.6) + "s";
+      h.style.fontSize = (1 + Math.random() * 1.8) + "rem";
       heartsHost.appendChild(h);
-      setTimeout(() => h.remove(), 7000);
+      setTimeout(() => h.remove(), 9000);
     }
   }
 
-  /* ---------- Proposal reveal ---------- */
-  const propSection = $("#proposal");
-  const propIo = new IntersectionObserver(([e]) => {
-    if (e.isIntersecting) {
-      const delay = reduced ? 0 : 2600;
-      setTimeout(() => { $("#propSub").classList.add("show"); }, delay);
-      setTimeout(() => { $("#choices").classList.add("show"); }, delay + 900);
-      propIo.disconnect();
-    }
-  }, { threshold: .35 });
-  propIo.observe(propSection);
+  /* ---------- Ring-on-finger cinematic ---------- */
+  const ringScene = $("#ringScene"), fingerRing = $("#fingerRing"), ringCaption = $("#ringCaption");
+  let ringTimers = [];
+  function endRingScene() {
+    ringTimers.forEach(clearTimeout); ringTimers = [];
+    ringScene.classList.remove("on", "slide", "bloom");
+    setTimeout(() => ringScene.classList.remove("show"), 900);
+  }
+  function playRingScene(after) {
+    ringScene.classList.add("show");
+    ringScene.classList.remove("slide", "bloom", "on");
+    void ringScene.offsetWidth;
+    ringScene.classList.add("on");
+    const T = (fn, ms) => ringTimers.push(setTimeout(fn, reduced ? 0 : ms));
+    T(() => ringScene.classList.add("slide"), 1400);   // ring glides down onto finger
+    T(() => { ringCaption.classList.add("show"); flash(); }, 3900);
+    T(() => ringScene.classList.add("bloom"), 4200);
+    T(() => floatHearts(reduced ? 6 : 48), 4300);
+    T(() => burst(innerWidth * DPR / 2, innerHeight * DPR * .45, 40, 120), 4400);
+    T(() => { if (after) after(); }, 5200);
+  }
+  $("#skipRing").addEventListener("click", () => { ringTimers.forEach(clearTimeout); ringTimers = []; endRingScene(); ringCaption.classList.remove("show"); $("#yesPanel").classList.add("show"); startFireworks(6000); });
 
-  /* ---------- Proposal choices ---------- */
-  function closePanels() { $$(".panel").forEach(p => p.classList.remove("show")); }
-  $$(".panel [data-close]").forEach(b => b.addEventListener("click", closePanels));
-  $$(".panel").forEach(p => p.addEventListener("click", (e) => { if (e.target === p) closePanels(); }));
-
+  /* ---------- Yes / Time ---------- */
   $("#yesBtn").addEventListener("click", () => {
-    $("#yesPanel").classList.add("show");
-    startFireworks(7000);
-    floatHearts(reduced ? 6 : 44);
-    setTimeout(() => floatHearts(reduced ? 4 : 26), 2200);
-    setTimeout(() => $("#yesPanel [data-close]").focus(), 400);
+    const yb = $("#yesBtn"), tb = $("#timeBtn");
+    yb.disabled = true; tb.disabled = true;
+    const fade = $("#fadeBlack");
+    fade.classList.add("on");
+    setTimeout(() => {
+      fade.classList.remove("on");
+      playRingScene(() => {
+        endRingScene();
+        ringCaption.classList.remove("show");
+        $("#yesPanel").classList.add("show");
+        startFireworks(8000);
+        floatHearts(reduced ? 6 : 30);
+        setTimeout(() => $("#yesPanel [data-close]").focus(), 500);
+      });
+    }, reduced ? 0 : 1000);
   });
-  $("#timeBtn").addEventListener("click", () => {
-    $("#timePanel").classList.add("show");
-    setTimeout(() => $("#timePanel [data-close]").focus(), 400);
-  });
+  $("#timeBtn").addEventListener("click", () => { $("#timePanel").classList.add("show"); setTimeout(() => $("#timePanel [data-close]").focus(), 400); });
 
   /* ---------- Background music (Web Audio, user controlled) ---------- */
   const musicBtn = $("#music");
   let ac = null, master = null, playing = false, nodes = [];
-  function ensureMusicIntent() { /* hook for future; music starts only on explicit toggle */ }
   function startMusic() {
     if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
     if (ac.state === "suspended") ac.resume();
-    master = ac.createGain();
-    master.gain.value = 0;
+    master = ac.createGain(); master.gain.value = 0;
     const filter = ac.createBiquadFilter();
     filter.type = "lowpass"; filter.frequency.value = 900; filter.Q.value = .7;
     filter.connect(master); master.connect(ac.destination);
-    const freqs = [110, 164.8, 220, 277.2, 329.6];
-    freqs.forEach((f, i) => {
-      const o = ac.createOscillator();
-      o.type = i % 2 ? "triangle" : "sine";
-      o.frequency.value = f;
+    [110, 164.8, 220, 277.2, 329.6].forEach((f, i) => {
+      const o = ac.createOscillator(); o.type = i % 2 ? "triangle" : "sine"; o.frequency.value = f;
       o.detune.value = (Math.random() - .5) * 12;
       const g = ac.createGain(); g.gain.value = .12 / (i + 1);
       const lfo = ac.createOscillator(); lfo.frequency.value = .08 + i * .03;
       const lg = ac.createGain(); lg.gain.value = 3;
       lfo.connect(lg); lg.connect(o.detune);
-      o.connect(g); g.connect(filter);
-      o.start(); lfo.start();
+      o.connect(g); g.connect(filter); o.start(); lfo.start();
       nodes.push(o, lfo);
     });
     master.gain.linearRampToValueAtTime(.35, ac.currentTime + 3);
@@ -782,7 +935,7 @@ h2 .script{font-family:var(--script);font-size:1.25em;color:var(--rose-soft);dis
     playing = false;
   }
   musicBtn.addEventListener("click", () => {
-    if (playing) { stopMusic(); } else { startMusic(); }
+    playing ? stopMusic() : startMusic();
     musicBtn.classList.toggle("playing", playing);
     musicBtn.setAttribute("aria-pressed", String(playing));
   });
